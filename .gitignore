@@ -15,5 +15,9 @@ logs/
 dist/
 build/
 *.spec
+!backend/*.spec
+!frontend/*.spec
+!backend/.env.example
+!frontend/.env.example
 .idea/
 .vscode/

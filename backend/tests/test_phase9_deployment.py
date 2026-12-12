@@ -37,4 +37,5 @@ def test_phase9_deployment_artifacts_exist():
         ROOT / "scripts" / "build_frontend.ps1",
         ROOT / "scripts" / "run_local.ps1",
     ]
-    assert all(path.is_file() for path in required)
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
+    assert not missing, f"Missing: {missing}"
