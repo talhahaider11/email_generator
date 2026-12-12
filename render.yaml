@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: email-generator-api
+    runtime: python
+    plan: starter
+    rootDir: .
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: Email Generator API
+      - key: APP_ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: email-generator-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: ""
+      - key: BACKUP_DIRECTORY
+        value: ./backups
+
+databases:
+  - name: email-generator-db
+    plan: basic-256mb
+    databaseName: email_generator
+    user: email_generator

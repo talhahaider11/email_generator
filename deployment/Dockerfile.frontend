@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY frontend/requirements.txt .
+RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon-x11-0 && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+COPY frontend ./frontend
+WORKDIR /app/frontend
+ENV QT_QPA_PLATFORM=offscreen
+CMD ["python", "-c", "print('PySide6 frontend is a Windows desktop application; run locally as an EXE.')"]
