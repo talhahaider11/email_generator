@@ -100,11 +100,23 @@ def main() -> None:
     inspector = inspect(engine)
     existing_tables = set(inspector.get_table_names())
 
-    if "alembic_version" in existing_tables or not existing_tables:
+    has_revision = False
+    if "alembic_version" in existing_tables:
+        with engine.connect() as connection:
+            has_revision = (
+                connection.exec_driver_sql(
+                    "SELECT version_num FROM alembic_version LIMIT 1"
+                ).scalar()
+                is not None
+            )
+
+    application_tables = existing_tables - {"alembic_version"}
+    if has_revision or not application_tables:
         command.upgrade(alembic_config, "head")
         print("Local database migrations are up to date.")
         return
 
+    existing_tables.discard("alembic_version")
     if not settings.database_url.startswith("sqlite"):
         raise SystemExit(
             "The database has tables but no Alembic version marker. Back up the "

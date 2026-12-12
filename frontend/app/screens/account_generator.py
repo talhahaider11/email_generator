@@ -331,6 +331,13 @@ class AccountGeneratorScreen(QWidget):
             f"{payload['succeeded_count']} succeeded, "
             f"{payload['failed_count']} failed"
         )
+        warning_logs = [
+            log["message"]
+            for log in payload.get("logs", [])
+            if log.get("level") == "warning"
+        ]
+        if warning_logs:
+            self.set_status(f"{self.status.text()}\nWarning: {warning_logs[0]}")
         if payload["status"] in ("completed", "failed", "cancelled"):
             timer = getattr(self, "_batch_timer", None)
             if timer:

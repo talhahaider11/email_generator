@@ -17,6 +17,9 @@ launches the API and PySide6 desktop application. The backend is bound to loopba
 - Health: `http://127.0.0.1:8000/health`
 - Desktop API URL: `http://localhost:8000`
 
+The default database is `backend\email_generator_app.db`; backend tests use a separate
+ignored `backend\tests\test_suite.db`.
+
 Stop the backend from its console with Ctrl+C. If port 8000 is occupied, stop that
 specific existing local API and rerun the launcher. SQLite needs no separate service.
 For local PostgreSQL instead, start PostgreSQL yourself and set `DATABASE_URL` in

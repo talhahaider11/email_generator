@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     app_environment: Literal["development", "testing", "production"] = "development"
     debug: bool = True
 
-    database_url: str = "sqlite:///./email_generator_local.db"
+    database_url: str = "sqlite:///./email_generator_app.db"
     jwt_secret_key: str = Field(
         default="change-this-secret-before-running-the-application",
         validation_alias=AliasChoices("JWT_SECRET_KEY", "SECRET_KEY"),

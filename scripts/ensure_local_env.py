@@ -36,6 +36,10 @@ def ensure_local_environment() -> None:
 
     lines = backend_env.read_text(encoding="utf-8").splitlines()
     values = _read_assignments(lines)
+    if values.get("APP_ENVIRONMENT", "development").lower() != "development":
+        raise RuntimeError(
+            "Development secrets are generated only when APP_ENVIRONMENT=development"
+        )
     updates = {}
 
     jwt_secret = values.get("JWT_SECRET_KEY") or values.get("SECRET_KEY")

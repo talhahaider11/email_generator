@@ -131,6 +131,81 @@ def test_microsoft_graph_creates_user_and_assigns_configured_license_and_group(
     assert result.warnings == ()
 
 
+def test_google_directory_assigns_configured_group_and_license(monkeypatch):
+    monkeypatch.setenv(
+        "GOOGLE_SERVICE_ACCOUNT_JSON",
+        '{"type":"service_account","client_email":"service@example.test"}',
+    )
+    monkeypatch.setenv(
+        "GOOGLE_DELEGATED_ADMIN_EMAIL",
+        "admin@example.test",
+    )
+    calls = []
+
+    class Request:
+        def __init__(self, value):
+            self.value = value
+
+        def execute(self):
+            return self.value
+
+    class Users:
+        def insert(self, *, body):
+            calls.append(("create", body))
+            return Request({"id": "google-user-id"})
+
+    class Members:
+        def insert(self, *, groupKey, body):
+            calls.append(("group", groupKey, body))
+            return Request({"id": "group-member-id"})
+
+    class DirectoryService:
+        def users(self):
+            return Users()
+
+        def members(self):
+            return Members()
+
+    class LicenseAssignments:
+        def insert(self, **kwargs):
+            calls.append(("license", kwargs))
+            return Request({"skuId": kwargs["skuId"]})
+
+    class LicensingService:
+        def licenseAssignments(self):
+            return LicenseAssignments()
+
+    provider = GoogleWorkspaceProvider(
+        {
+            "domain": "example.test",
+            "group_ids": "staff@example.test",
+            "license_product_id": "workspace-product",
+            "license_sku_id": "workspace-sku",
+        }
+    )
+    provider.check_availability = lambda email: AvailabilityResult(True)
+    provider._get_service = lambda: DirectoryService()
+    provider._get_licensing_service = lambda: LicensingService()
+
+    result = provider.provision_user(
+        email_address="jane.doe@example.test",
+        display_name="Jane Doe",
+        first_name="Jane",
+        last_name="Doe",
+        initial_password="Strong-Password-123!",
+    )
+
+    assert result.confirmed
+    assert result.external_account_id == "google-user-id"
+    assert (
+        "group",
+        "staff@example.test",
+        {"email": "jane.doe@example.test", "role": "MEMBER"},
+    ) in calls
+    assert any(call[0] == "license" for call in calls)
+    assert result.warnings == ()
+
+
 def test_microsoft_graph_returns_partial_assignment_warning(monkeypatch):
     import requests
 

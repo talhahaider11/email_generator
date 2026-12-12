@@ -223,7 +223,6 @@ class GoogleWorkspaceProvider(EmailProviderClient):
             "name": {
                 "givenName": first_name,
                 "familyName": last_name,
-                "fullName": display_name,
             },
             "password": initial_password,
             "changePasswordAtNextLogin": True,

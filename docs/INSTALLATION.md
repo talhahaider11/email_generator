@@ -14,14 +14,18 @@ copies ignored local `.env` files from the examples, generates development secre
 runs Alembic migrations against SQLite, prompts to create the first local administrator,
 and launches the backend and desktop frontend. No Docker or local TLS certificate is
 required. The default local API is `http://127.0.0.1:8000`; SQLite creates
-`backend\email_generator_local.db`.
+`backend\email_generator_app.db`.
+
+If a previous development run created SQLite tables directly without an Alembic marker,
+the launcher checks those tables against the current ORM schema before recording the
+baseline. A mismatched or unknown schema is left untouched and stops startup.
 
 To start the components manually after the launcher has initialized the project:
 
 ```powershell
 # Backend terminal
 cd backend
-.\.venv312\Scripts\python.exe -m alembic upgrade head
+.\.venv312\Scripts\python.exe ..\scripts\migrate_local_db.py
 .\.venv312\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 # Frontend terminal

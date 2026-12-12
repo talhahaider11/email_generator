@@ -145,7 +145,9 @@ class Microsoft365Provider(EmailProviderClient):
         if response.status_code == 404:
             return AvailabilityResult(True)
         if response.status_code == 401:
-            raise AuthenticationError("Microsoft 365 authentication failed")
+            raise AuthenticationError(
+                f"Microsoft 365 authentication failed: {_graph_error_message(response)}"
+            )
         if response.status_code == 403:
             raise AuthenticationError(
                 f"Microsoft 365 permission denied: {_graph_error_message(response)}"
@@ -208,9 +210,13 @@ class Microsoft365Provider(EmailProviderClient):
                 f"Microsoft 365 provisioning request failed: {exc}"
             ) from exc
 
-        if response.status_code == 400:
+        if response.status_code in (400, 409):
             detail = _graph_error_message(response)
-            if "ObjectConflict" in detail or "already exists" in detail:
+            if (
+                response.status_code == 409
+                or "ObjectConflict" in detail
+                or "already exists" in detail.lower()
+            ):
                 raise DuplicateAccountError(email_address)
             raise ProviderConfigurationError(
                 f"Microsoft 365 rejected the provisioning request: {detail}"
