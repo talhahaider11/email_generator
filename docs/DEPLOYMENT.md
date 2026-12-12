@@ -1,11 +1,10 @@
-# Windows and Docker Deployment
+# Native Render and Windows Deployment
 
 ## Render.com API deployment
 
 The repository includes a root-level `render.yaml` Blueprint for the FastAPI backend
-and a managed PostgreSQL database. The Blueprint uses the repository root as the build
-context; the backend start command changes into `backend` so Python imports, `.env`
-lookup, and Alembic's `alembic.ini` resolve from the backend package directory.
+and a managed PostgreSQL database. Render uses its native Python runtime and installs
+dependencies from `backend/requirements.txt`.
 
 The current frontend is a PySide6 Windows desktop application, not a browser application.
 It cannot run as a Render Static Site or as a headless Render web service. Deploy only
@@ -36,6 +35,14 @@ Render's filesystem is ephemeral by default. The `./backups` directory is not a
 persistent backup target; configure a separate persistent storage or external backup
 destination before relying on application-generated backups.
 
+## Frontend deployment target
+
+The `frontend` directory is a PySide6 native desktop client, not a Node.js or browser
+frontend. It has no `package.json`, Vite build, or static web bundle and cannot be
+deployed as a Render Static Site or web service. Build it for Windows using the
+PyInstaller script below and configure its API URL to the deployed Render backend.
+The backend is the only web service in the Render Blueprint.
+
 ## Windows desktop executable
 
 Run:
@@ -51,25 +58,3 @@ Output directories:
 - `backend\dist\EmailGeneratorBackend`
 
 The desktop executable communicates only with the independently configured backend URL.
-
-## Docker backend
-
-Prepare deployment credentials:
-
-```powershell
-Copy-Item deployment\.env.example deployment\.env
-```
-
-Replace every placeholder secret before deployment. Start:
-
-```powershell
-docker compose --env-file deployment\.env -f deployment\docker-compose.yml up --build -d
-```
-
-Stop:
-
-```powershell
-docker compose -f deployment\docker-compose.yml down
-```
-
-PostgreSQL credentials and JWT/credential keys must be unique in production.

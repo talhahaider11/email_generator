@@ -9,7 +9,7 @@ Database access and provider integrations exist only in the backend.
 .\scripts\run_local.ps1
 ```
 
-This starts the local SQLite-backed API and PySide6 desktop UI without Docker. See
+This starts the local SQLite-backed API and PySide6 desktop UI. See
 [docs/LOCALHOST.md](./docs/LOCALHOST.md) for provider credentials, setup, and the first
 authorized account provisioning walkthrough.
 
@@ -168,8 +168,7 @@ Phase 9 provides:
 
 - Independent backend and frontend test runners
 - Full backend/frontend test suite command
-- Dockerized PostgreSQL and FastAPI backend
-- Docker health checks
+- Native Render Python deployment for the FastAPI backend and managed PostgreSQL
 - Windows PyInstaller specifications
 - Backend standalone executable
 - Frontend Windows desktop executable
@@ -197,12 +196,6 @@ Build Windows executables:
 ```powershell
 .\scripts\build_backend.ps1
 .\scripts\build_frontend.ps1
-```
-
-Start Docker deployment:
-
-```powershell
-.\scripts\run_docker.ps1
 ```
 
 ## Additional Provider Integration Phase
@@ -258,7 +251,7 @@ Implemented:
 - Administrator session revocation on logout, password or activation changes
 - PostgreSQL backup and restore PowerShell scripts
 - Windows executable artifact verification script
-- Docker Compose PostgreSQL health dependencies
+- Native Render service configuration
 - GitHub Actions backend/frontend CI workflow
 - Complete Alembic migration chain through `0004_phase3`
 
@@ -267,6 +260,5 @@ Before a live provider deployment:
 - Run the application only with approved Google Workspace or Microsoft 365 credentials.
 - Replace every development placeholder secret.
 - Run migrations against PostgreSQL.
-- Execute Docker Compose on a host with Docker installed.
 - Verify both PyInstaller executables on a clean Windows 11 host.
 - Run provider sandbox provisioning before production use.

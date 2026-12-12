@@ -27,13 +27,14 @@ def test_phase9_health_and_openapi():
 
 def test_phase9_deployment_artifacts_exist():
     required = [
-        ROOT / "deployment" / "Dockerfile.backend",
-        ROOT / "deployment" / "docker-compose.yml",
-        ROOT / "deployment" / ".env.example",
+        ROOT / "render.yaml",
+        ROOT / "backend" / ".env.example",
+        ROOT / "frontend" / ".env.example",
         ROOT / "backend" / "EmailGeneratorBackend.spec",
         ROOT / "frontend" / "EmailGeneratorFrontend.spec",
         ROOT / "scripts" / "run_all_tests.ps1",
         ROOT / "scripts" / "build_backend.ps1",
         ROOT / "scripts" / "build_frontend.ps1",
+        ROOT / "scripts" / "run_local.ps1",
     ]
     assert all(path.is_file() for path in required)

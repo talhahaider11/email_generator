@@ -1,6 +1,6 @@
 # Localhost Provisioning
 
-## Start without Docker
+## Start locally
 
 From the repository root in PowerShell:
 
@@ -21,7 +21,8 @@ The default database is `backend\email_generator_app.db`; backend tests use a se
 ignored `backend\tests\test_suite.db`.
 
 Stop the backend from its console with Ctrl+C. If port 8000 is occupied, stop that
-specific existing local API and rerun the launcher. SQLite needs no separate service.
+specific existing local API and rerun the launcher. SQLite needs no separate database
+service.
 For local PostgreSQL instead, start PostgreSQL yourself and set `DATABASE_URL` in
 `backend\.env` before running the launcher.
 
